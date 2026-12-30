@@ -92,6 +92,36 @@ class ImporterTests(unittest.TestCase):
         data = importer.build_template()
         self.assertTrue(data.startswith(b"PK"))
 
+    @unittest.skipUnless(os.name == "nt", "仅 Windows 托盘模式")
+    def test_tray_icon_asset(self):
+        from PIL import Image
+        from vault import tray
+        self.assertTrue(tray.ICON_PATH.exists())
+        with Image.open(tray.ICON_PATH) as img:
+            self.assertEqual(img.format, "ICO")
+
+
+class UserFacingFilesTests(unittest.TestCase):
+    """面向零基础使用者的入口文件必须齐全且含关键引导。"""
+
+    def test_installer_and_guide(self):
+        root = Path(__file__).resolve().parent.parent
+        for name in ("install_windows.bat", "start_windows.bat", "uninstall_windows.bat",
+                     "使用说明.md", "README.md", "vault/web/vault.ico",
+                     ".github/workflows/release.yml"):
+            self.assertTrue((root / name).exists(), f"缺少 {name}")
+        for name in ("install_windows.bat", "start_windows.bat", "uninstall_windows.bat"):
+            raw = (root / name).read_bytes()
+            self.assertEqual(raw.count(b"\r\n"), raw.count(b"\n"), f"{name} 必须使用 CRLF")
+            text = raw.decode("gbk")  # 中文 Windows cmd 原生解析最稳定
+            self.assertIn("@echo off", text)
+        install = (root / "install_windows.bat").read_bytes().decode("gbk")
+        self.assertIn("requirements.txt", install)
+        self.assertIn("Add Python to PATH", install)
+        guide = (root / "使用说明.md").read_text(encoding="utf-8")
+        self.assertIn("主密码", guide)
+        self.assertIn("backup", guide)
+
 
 class HttpApiTests(unittest.TestCase):
     @classmethod

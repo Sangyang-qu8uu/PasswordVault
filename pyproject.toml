@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "passwordvault"
-version = "2.1.0"
+version = "2.2.0"
 description = "本地 Windows 密码管理器，基于 KDBX 加密存储"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -13,13 +13,19 @@ authors = [{ name = "Sangy" }]
 dependencies = [
     "pykeepass>=4.2,<5",
     "openpyxl>=3.1,<4",
+    "pystray>=0.19,<1",
+    "Pillow>=10,<12",
 ]
 
 [project.scripts]
-passwordvault = "vault.server:run"
+passwordvault = "vault.tray:run_tray"
+passwordvault-console = "vault.server:run"
 
 [tool.setuptools]
 py-modules = ["main"]
 
 [tool.setuptools.packages.find]
 include = ["vault*"]
+
+[tool.setuptools.package-data]
+vault = ["web/*"]
