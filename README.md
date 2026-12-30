@@ -135,7 +135,7 @@ git commit -m "Initial commit"
    ```
 4. 工作流在 Windows Runner 上自动完成：安装依赖并跑测试 → **敏感文件闸门**（发现 `data/`、`backup/`、`*.kdbx`、`*.csv`、`*.xlsx` 被跟踪即终止）→ 仅用 `git ls-files` 打包 `PasswordVault-vX.Y.Z-win64.zip` → 生成 `SHA256SUMS.txt` → 创建 GitHub Release 并附上压缩包与校验值、自动生成更新日志。
 
-也可在 GitHub 的 Actions 页面手动触发「发布版本」做一次构建验证（不创建 Release）。使用者升级时只需解压覆盖程序文件、保留 `data` 与 `backup`，再重跑一次 `install_windows.bat`。
+也可在 GitHub 的 Actions 页面手动触发「发布版本」并填写版本标签（如 `v1.0.0`），用于构建验证或补发 Release。使用者升级时只需解压覆盖程序文件、保留 `data` 与 `backup`，再重跑一次 `install_windows.bat`。
 
 ---
 
