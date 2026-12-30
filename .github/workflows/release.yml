@@ -67,7 +67,7 @@ jobs:
         shell: bash
         working-directory: ${{ github.workspace }}
         run: |
-          python -c "import os,subprocess,zipfile; tag=os.environ['RELEASE_TAG']; files=subprocess.check_output(['git','ls-files'],text=True,encoding='utf-8').splitlines(); name='PasswordVault-'+tag+'-win64.zip'; z=zipfile.ZipFile(name,'w',zipfile.ZIP_DEFLATED); [z.write(f,'PasswordVault-'+tag+'/'+f) for f in files]; z.close(); print('已打包',name,'共',len(files),'个文件')"
+          python -c "import os,subprocess,zipfile; tag=os.environ['RELEASE_TAG']; files=[f for f in subprocess.check_output(['git','ls-files','-z']).decode('utf-8').split(chr(0)) if f]; name='PasswordVault-'+tag+'-win64.zip'; z=zipfile.ZipFile(name,'w',zipfile.ZIP_DEFLATED); [z.write(f,'PasswordVault-'+tag+'/'+f) for f in files]; z.close(); print('Built',name,len(files),'files')"
           sha256sum "PasswordVault-${RELEASE_TAG}-win64.zip" > SHA256SUMS.txt
           cat SHA256SUMS.txt
 
