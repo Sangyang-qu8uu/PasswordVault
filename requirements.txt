@@ -1,0 +1,5 @@
+# 直接依赖；使用虚拟环境安装：python -m pip install -r requirements.txt
+pykeepass==4.2.0
+openpyxl==3.1.5
+pystray==0.19.5
+Pillow==11.3.0

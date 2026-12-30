@@ -23,6 +23,8 @@ exports/
 *.csv
 *.xlsx
 *.txt
+# 项目依赖清单必须随源码发布，不能被上面的 *.txt 规则忽略
+!requirements.txt
 
 # ===== 编辑器与操作系统文件 =====
 .vscode/

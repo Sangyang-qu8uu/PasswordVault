@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import tempfile
 import threading
 import unittest
@@ -121,6 +122,14 @@ class UserFacingFilesTests(unittest.TestCase):
         guide = (root / "使用说明.md").read_text(encoding="utf-8")
         self.assertIn("主密码", guide)
         self.assertIn("backup", guide)
+
+    def test_requirements_is_tracked(self):
+        """requirements.txt 必须随源码发布，不能被 *.txt 忽略规则误伤。"""
+        root = Path(__file__).resolve().parent.parent
+        tracked = subprocess.check_output(
+            ["git", "ls-files"], cwd=root, text=True, encoding="utf-8"
+        ).splitlines()
+        self.assertIn("requirements.txt", tracked)
 
 
 class HttpApiTests(unittest.TestCase):
