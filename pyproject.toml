@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "passwordvault"
-version = "2.2.0"
+version = "1.0.0"
 description = "本地 Windows 密码管理器，基于 KDBX 加密存储"
 readme = "README.md"
 requires-python = ">=3.10"
