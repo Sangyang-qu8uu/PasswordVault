@@ -1,0 +1,33 @@
+# ===== Python 虚拟环境与缓存 =====
+.venv/
+venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# ===== 密码库、备份与明文导入文件（严禁提交到 Git） =====
+data/
+backup/
+import/
+exports/
+*.kdbx
+*.kdbx.bak
+*.key
+*.csv
+*.xlsx
+*.txt
+
+# ===== 编辑器与操作系统文件 =====
+.vscode/
+.idea/
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini

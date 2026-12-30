@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "passwordvault"
+version = "2.1.0"
+description = "本地 Windows 密码管理器，基于 KDBX 加密存储"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Sangy" }]
+dependencies = [
+    "pykeepass>=4.2,<5",
+    "openpyxl>=3.1,<4",
+]
+
+[project.scripts]
+passwordvault = "vault.server:run"
+
+[tool.setuptools]
+py-modules = ["main"]
+
+[tool.setuptools.packages.find]
+include = ["vault*"]

@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PasswordVault 本地密码库</title>
+<style>
+:root{--bg:#f5f7fb;--panel:#fff;--line:#e7ebf2;--text:#202938;--muted:#778196;--blue:#356ae6;--blue2:#edf3ff;--red:#d94848;--shadow:0 8px 28px #2636530b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1440px)/2))}
+.brand{font-size:18px;font-weight:750;letter-spacing:.2px}.brand small{display:block;font-size:11px;color:var(--muted);font-weight:400;letter-spacing:0}
+.wrap{max-width:1440px;margin:26px auto;padding:0 22px}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.unlock{max-width:430px;margin:12vh auto;padding:30px}.unlock h2{margin:0 0 8px}.hint{color:var(--muted);font-size:13px}
+.field{display:flex;flex-direction:column;gap:6px;margin:13px 0}.field label{font-size:13px;color:#596579;font-weight:600}
+input,textarea,select{width:100%;border:1px solid #dce2eb;border-radius:8px;padding:10px 11px;background:#fff;color:var(--text);outline:none}
+input:focus,textarea:focus,select:focus{border-color:#83a5f4;box-shadow:0 0 0 3px #356ae615}
+textarea{min-height:76px;resize:vertical}
+.btn{border-radius:8px;padding:9px 13px;background:#f0f3f8;color:#3e4a5d;font-weight:600}
+.btn:hover{filter:brightness(.98)}.primary{background:var(--blue);color:white}.danger{color:var(--red);background:#fff0f0}.small{padding:6px 9px;font-size:12px}.outline{background:white;border:1px solid var(--line)}
+.headrow{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:17px}.headrow h1{font-size:21px;margin:0}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px}.sidebar{padding:13px;height:max-content}.side-title{font-size:12px;color:var(--muted);padding:8px 10px}.cat{display:flex;justify-content:space-between;width:100%;text-align:left;padding:9px 10px;border-radius:8px;background:transparent;color:#4e5b70;margin:2px 0}.cat.active{background:var(--blue2);color:var(--blue);font-weight:700}
+.content{min-width:0;padding:16px}.toolbar{display:flex;gap:10px;align-items:center;margin-bottom:13px}.toolbar input{max-width:430px}.count{margin-left:auto;color:var(--muted);font-size:12px;white-space:nowrap}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}.entries{display:grid;min-width:1030px}.entry{display:grid;grid-template-columns:minmax(130px,1.1fr) minmax(130px,1fr) minmax(155px,1.25fr) minmax(90px,.7fr) minmax(130px,1.1fr) 230px;gap:13px;align-items:center;padding:12px 13px;border-bottom:1px solid var(--line);background:white;min-height:58px}.entry:last-child{border-bottom:0}.entry:hover{background:#f9fbff}.entry-head{background:#f7f9fc;color:#69758a;font-size:12px;font-weight:700;min-height:40px}
+.cell{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.name{font-weight:700;color:#273348}.muted{color:var(--muted);font-size:12px}.entry a{color:#356ae6;text-decoration:none}.entry a:hover{text-decoration:underline}.entry-actions{display:flex;gap:5px;justify-content:flex-end;white-space:nowrap}
+.empty{padding:42px;text-align:center;color:var(--muted)}
+.modalback{position:fixed;inset:0;background:#17203355;display:none;align-items:center;justify-content:center;padding:18px;z-index:20}.modal{background:white;width:min(620px,100%);max-height:90vh;overflow:auto;border-radius:14px;padding:22px;box-shadow:0 20px 70px #17203333}.modal h2{margin:0 0 14px;font-size:18px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.toast{position:fixed;right:24px;bottom:24px;z-index:50;background:#202938;color:white;padding:11px 17px;border-radius:9px;box-shadow:0 6px 24px #0002;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+.importbox{padding:14px;background:#f8faff;border:1px solid var(--line);border-radius:10px;margin-top:12px}.report{white-space:pre-wrap;background:#f7f9fc;padding:12px;border-radius:8px;margin-top:10px}
+.hidden{display:none!important}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{display:flex;gap:5px;overflow:auto}.side-title{display:none}.cat{white-space:nowrap;width:auto}.headrow{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.wrap{padding:0 10px}.top{padding:0 14px}.content{padding:10px}.grid2{grid-template-columns:1fr}.headrow h1{font-size:19px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand">PasswordVault<small>仅在本机运行 · KDBX 加密存储</small></div><div id="topActions" class="actions hidden"><button class="btn outline" onclick="lockVault()">立即锁定</button></div></header>
+
+<section id="unlockPanel" class="panel unlock">
+<h2>解锁密码库</h2><p class="hint">输入主密码以打开本机加密数据库。</p>
+<form id="unlockForm"><div class="field"><label>主密码</label><input id="master" type="password" autocomplete="current-password" required autofocus></div><button class="btn primary" style="width:100%">解锁</button></form>
+<p class="hint">首次使用会创建新的 KDBX 数据库。主密码不会保存到浏览器。</p>
+</section>
+
+<main id="app" class="wrap hidden">
+<div class="headrow"><div><h1>账号记录</h1><div class="hint">空闲 30 分钟自动锁定 · 本机加密数据库</div></div>
+<div class="actions"><button class="btn outline" onclick="openImport()">导入</button><button class="btn outline" onclick="downloadTemplate()">下载 Excel 模板</button><button class="btn primary" onclick="openEditor()">＋ 添加记录</button></div></div>
+<div class="layout">
+<aside class="panel sidebar"><div class="side-title">分类</div><div id="categories"></div></aside>
+<section class="panel content">
+<div class="toolbar"><input id="search" placeholder="搜索名称、账号、网址、备注或分类…" oninput="renderEntries()"><span class="count" id="count"></span></div>
+<div class="tablewrap"><div id="entries" class="entries"></div></div>
+</section></div></main>
+
+<div id="editBack" class="modalback"><div class="modal">
+<h2 id="editTitle">添加记录</h2><form id="editForm">
+<div class="grid2">
+<div class="field"><label>网站 / 名称 *</label><input id="fTitle" required maxlength="300"></div>
+<div class="field"><label>分类</label><input id="fGroup" maxlength="100" placeholder="例如：社交、购物、工作"></div>
+<div class="field"><label>账号</label><input id="fUser" maxlength="1000"></div>
+<div class="field"><label>密码</label><input id="fPass" type="password" maxlength="4000"></div>
+<div class="field" style="grid-column:1/-1"><label>网址</label><input id="fUrl" placeholder="https://example.com" maxlength="2000"></div>
+<div class="field" style="grid-column:1/-1"><label>中文备注</label><textarea id="fNotes" maxlength="10000"></textarea></div>
+</div>
+<div class="modalfoot"><button type="button" class="btn" onclick="closeEditor()">取消</button><button class="btn primary">保存记录</button></div>
+</form></div></div>
+
+<div id="importBack" class="modalback"><div class="modal">
+<h2>批量导入</h2><p class="hint">支持 .xlsx、.csv、.txt。最多 500 条。按“网站名称 + 登录账号”识别重复项；重复项将跳过，不覆盖原记录。</p>
+<div class="field"><label>选择文件</label><input id="importFile" type="file" accept=".xlsx,.csv,.txt"></div>
+<div class="actions"><button class="btn outline" onclick="downloadTemplate()">下载 Excel 模板</button><button class="btn primary" onclick="previewImport()">预览导入</button></div>
+<div id="previewArea" class="importbox hidden"></div>
+<div class="modalfoot"><button class="btn" onclick="closeImport()">关闭</button><button id="commitImport" class="btn primary hidden" onclick="commitImport()">确认导入</button></div>
+</div></div>
+<div id="toast" class="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let csrf="",allEntries=[],currentFilter="全部",editingUuid=null,importToken=null,toastTimer=null;
+function showToast(t){const el=$("toast");el.textContent=t;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1700)}
+async function api(path,method="GET",data=null){
+ const opt={method,credentials:"same-origin",cache:"no-store",headers:{}};
+ if(data!==null){opt.headers["Content-Type"]="application/json";opt.headers["X-CSRF-Token"]=csrf;opt.body=JSON.stringify(data)}
+ const r=await fetch(path,opt);let j={};try{j=await r.json()}catch{}
+ if(!r.ok)throw new Error(j.error||("请求失败："+r.status));return j;
+}
+async function startSession(){
+ const r=await api("/api/session");csrf=r.csrf||"";$("unlockPanel").classList.add("hidden");$("app").classList.remove("hidden");$("topActions").classList.remove("hidden");await loadEntries();
+}
+$("unlockForm").addEventListener("submit",async e=>{e.preventDefault();try{const r=await fetch("/api/unlock",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:$("master").value})});const j=await r.json();if(!r.ok)throw new Error(j.error||"解锁失败");csrf=j.csrf||"";$("master").value="";await startSession()}catch(x){showToast(x.message)}});
+async function lockVault(){try{await api("/api/lock","POST",{});}catch{}csrf="";allEntries=[];$("app").classList.add("hidden");$("topActions").classList.add("hidden");$("unlockPanel").classList.remove("hidden");$("master").focus();showToast("密码库已锁定")}
+async function loadEntries(){const r=await api("/api/entries");allEntries=r.entries||[];renderCategories();renderEntries()}
+function renderCategories(){
+ const counts={"全部":allEntries.length};for(const e of allEntries){const g=e.group||"未分类";counts[g]=(counts[g]||0)+1}
+ const root=$("categories");root.replaceChildren();
+ for(const [name,n] of Object.entries(counts)){const b=document.createElement("button");b.className="cat"+(currentFilter===name?" active":"");b.innerHTML="<span></span><span></span>";b.children[0].textContent=name;b.children[1].textContent=n;b.onclick=()=>{currentFilter=name;renderCategories();renderEntries()};root.append(b)}
+}
+function safeUrl(s){try{const u=new URL(s);return ["http:","https:"].includes(u.protocol)?u.href:""}catch{return ""}}
+function renderEntries(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=allEntries.filter(e=>(currentFilter==="全部"||e.group===currentFilter)&&[e.title,e.username,e.url,e.notes,e.group].join(" ").toLowerCase().includes(q));
+ $("count").textContent=`显示 ${list.length} 条 / 共 ${allEntries.length} 条`;
+ const root=$("entries");root.replaceChildren();
+ const header=document.createElement("div");header.className="entry entry-head";
+ ["名称","账号","网址","分类","备注","操作"].forEach(t=>{const d=document.createElement("div");d.className="cell";d.textContent=t;header.append(d)});root.append(header);
+ if(!list.length){const d=document.createElement("div");d.className="empty";d.textContent=allEntries.length?"没有符合条件的记录。":"密码库还是空的，点击添加记录开始。";root.append(d);return}
+ for(const e of list){
+  const row=document.createElement("article");row.className="entry";
+  const name=document.createElement("div");name.className="cell name";name.textContent=e.title;name.title=e.title;
+  const user=document.createElement("div");user.className="cell";user.textContent=e.username||"—";user.title=e.username||"";
+  const site=document.createElement("div");site.className="cell";const href=safeUrl(e.url||"");
+  if(href){const a=document.createElement("a");a.href=href;a.target="_blank";a.rel="noopener noreferrer";a.textContent=e.url;a.title=e.url;site.append(a)}else site.textContent=e.url||"—";
+  const group=document.createElement("div");group.className="cell";group.textContent=e.group||"未分类";
+  const notes=document.createElement("div");notes.className="cell muted";notes.textContent=e.notes||"—";notes.title=e.notes||"";
+  const actions=document.createElement("div");actions.className="entry-actions";
+  actions.append(btn("复制账号","",()=>copyValue(e.username||"","账号")),btn("复制密码","",()=>copyPassword(e.uuid)),btn("编辑","",()=>openEditor(e)),btn("删除","danger",()=>deleteEntry(e)));
+  row.append(name,user,site,group,notes,actions);root.append(row);
+ }
+}
+function btn(text,cls,fn){const b=document.createElement("button");b.className="btn small "+cls;b.textContent=text;b.onclick=fn;return b}
+async function copyValue(v,label){try{await navigator.clipboard.writeText(v);showToast(label+"已复制")}catch{showToast("复制失败，请检查浏览器剪贴板权限")}}
+async function copyPassword(uuid){try{const r=await api("/api/reveal","POST",{uuid});await navigator.clipboard.writeText(r.password||"");showToast("密码已复制")}catch(e){showToast(e.message)}}
+function openEditor(e=null){
+ editingUuid=e?e.uuid:null;$("editTitle").textContent=e?"编辑记录":"添加记录";
+ $("fTitle").value=e?.title||"";$("fGroup").value=e?.group||"未分类";$("fUser").value=e?.username||"";$("fPass").value="";
+ $("fUrl").value=e?.url||"";$("fNotes").value=e?.notes||"";$("editBack").style.display="flex";$("fTitle").focus();
+}
+function closeEditor(){$("editBack").style.display="none"}
+$("editForm").addEventListener("submit",async ev=>{ev.preventDefault();const data={uuid:editingUuid,title:$("fTitle").value,group:$("fGroup").value,username:$("fUser").value,password:$("fPass").value,url:$("fUrl").value,notes:$("fNotes").value};try{await api(editingUuid?"/api/edit":"/api/add","POST",data);closeEditor();await loadEntries();showToast("记录已保存")}catch(e){showToast(e.message)}});
+async function deleteEntry(e){if(!confirm("确定删除“"+e.title+"”吗？删除前会自动备份数据库。"))return;try{await api("/api/delete","POST",{uuid:e.uuid});await loadEntries();showToast("已删除")}catch(x){showToast(x.message)}}
+function openImport(){$("importBack").style.display="flex";$("previewArea").classList.add("hidden");$("commitImport").classList.add("hidden");$("importFile").value="";importToken=null}
+function closeImport(){$("importBack").style.display="none"}
+async function downloadTemplate(){
+ try{showToast("正在生成 Excel 模板…");const r=await fetch("/api/template",{credentials:"same-origin",cache:"no-store"});
+ if(!r.ok){let msg="HTTP "+r.status;try{const j=await r.json();msg=j.error||msg}catch{}throw new Error(msg)}
+ const blob=await r.blob();if(!blob.size)throw new Error("服务器返回空文件");
+ const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="PasswordVault-Excel-Template.xlsx";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);showToast("模板下载成功")
+ }catch(e){showToast("模板下载失败："+e.message)}
+}
+async function previewImport(){
+ const f=$("importFile").files[0];if(!f){showToast("请先选择文件");return}
+ try{const fd=new FormData();fd.append("file",f);const r=await fetch("/api/import-preview",{method:"POST",credentials:"same-origin",headers:{"X-CSRF-Token":csrf},body:fd});const j=await r.json();if(!r.ok)throw new Error(j.error||"预览失败");
+ importToken=j.token;$("previewArea").classList.remove("hidden");$("previewArea").textContent=`文件解析成功：${j.total} 条记录\n可导入：${j.new_count} 条\n重复跳过：${j.duplicate_count} 条\n解析失败：${j.invalid_count} 条\n\n重复项将跳过，现有记录不会被覆盖。`;
+ $("commitImport").classList.toggle("hidden",j.new_count===0);showToast("导入预览已生成")
+ }catch(e){showToast(e.message)}
+}
+async function commitImport(){
+ if(!importToken)return;try{const j=await api("/api/import-commit","POST",{token:importToken});importToken=null;$("commitImport").classList.add("hidden");$("previewArea").textContent=`导入完成\n成功：${j.success}\n跳过：${j.skipped}\n失败：${j.failed}\n\n${(j.errors||[]).join("\n")}`;await loadEntries();showToast("导入处理完成")}catch(e){showToast(e.message)}
+}
+(async()=>{try{await startSession()}catch{}})();
+</script>
+</body></html>
